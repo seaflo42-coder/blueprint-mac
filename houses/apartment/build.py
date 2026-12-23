@@ -18,6 +18,9 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "kit"))
+from bkit import gpu  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLAN = json.load(open(os.path.join(HERE, "plan.json")))
 WALLS = json.load(open(os.path.join(HERE, "walls.json")))
@@ -60,18 +63,11 @@ def P(x, y):
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
 scene = bpy.context.scene
-prefs = bpy.context.preferences
-cp = prefs.addons["cycles"].preferences
-cp.compute_device_type = "OPTIX"
-cp.get_devices()
-for d in cp.devices:
-    d.use = d.type == "OPTIX"
 scene.render.engine = "CYCLES"
-scene.cycles.device = "GPU"
+gpu(scene)
 scene.cycles.samples = SAMPLES
 scene.cycles.use_adaptive_sampling = True
 scene.cycles.use_denoising = True
-scene.cycles.denoiser = "OPTIX"
 scene.cycles.max_bounces = 10
 scene.cycles.diffuse_bounces = 5
 scene.cycles.glossy_bounces = 4

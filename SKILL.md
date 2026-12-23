@@ -13,7 +13,9 @@ house exists: the scene is a Python script that Claude writes, renders, looks at
 ## What you need
 
 - **Blender 4.2 or newer** on PATH as `blender` (tested on 5.2 with Cycles on an NVIDIA GPU; any OptiX or CUDA card
-  works, 8 GB is enough with the steps in "Fit the card").
+  works, 8 GB is enough with the steps in "Fit the card"). `bkit.gpu()` picks the GPU: NVIDIA, else Apple Metal, AMD
+  or Intel, else the CPU. On a Mac the first film render sits for about 3 minutes while Metal compiles its kernels,
+  once. Run one Blender at a time: several at once push a Mac into swap and can fill its disk.
 - **Python 3** with `pillow` (the counter overlay) and, for reading a plan image, `opencv-python` and `numpy`.
 - **ffmpeg** on PATH (or `FFMPEG=/path/to/ffmpeg`).
 - **Optional:** `ELEVENLABS_API_KEY` for the music. Without it `tools/music.py` mixes the action sounds alone.

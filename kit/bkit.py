@@ -1,4 +1,4 @@
-"""Shared Blender helpers for the architecture scenes (every house in houses/): Cycles + OptiX setup, node helpers,
+"""Shared Blender helpers for the architecture scenes (every house in houses/): Cycles + GPU setup, node helpers,
 CC0 Poly Haven materials and models, box/cylinder primitives, lights, cameras.
 
 Usage inside a scene script run by Blender:
@@ -46,26 +46,38 @@ def args(default_shots=("hero",)):
     return opts, shots or list(default_shots)
 
 
+def gpu(scene):
+    """Cycles on whatever GPU this machine has (NVIDIA, Apple, AMD, Intel), else the CPU, with a denoiser that runs there."""
+    cp = bpy.context.preferences.addons["cycles"].preferences
+    scene.cycles.device = "CPU"
+    for kind in ("OPTIX", "CUDA", "METAL", "HIP", "ONEAPI"):
+        try:
+            cp.compute_device_type = kind
+        except TypeError:  # not in this build of Blender
+            continue
+        cp.get_devices()
+        for d in cp.devices:
+            d.use = d.type == kind
+        if any(d.use for d in cp.devices):
+            scene.cycles.device = "GPU"
+            break
+    scene.cycles.denoiser = "OPTIX" if scene.cycles.device == "GPU" and kind == "OPTIX" else "OPENIMAGEDENOISE"
+    print("render device:", kind if scene.cycles.device == "GPU" else "CPU", "| denoiser:", scene.cycles.denoiser, flush=True)
+
+
 def setup(opts, samples=256, res="1920x1080"):
-    """Empty scene, Cycles on the OptiX GPU, Khronos PBR Neutral (AgX turns warm light beige)."""
+    """Empty scene, Cycles on the GPU, Khronos PBR Neutral (AgX turns warm light beige)."""
     global OPTS, ROOT, FILM
     OPTS = opts
     FILM = bool(opts.get("film"))
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
     scene = bpy.context.scene
-    prefs = bpy.context.preferences
-    cp = prefs.addons["cycles"].preferences
-    cp.compute_device_type = "OPTIX"
-    cp.get_devices()
-    for d in cp.devices:
-        d.use = d.type == "OPTIX"
     scene.render.engine = "CYCLES"
-    scene.cycles.device = "GPU"
+    gpu(scene)
     scene.cycles.samples = int(opts.get("samples", samples))
     scene.cycles.use_adaptive_sampling = True
     scene.cycles.use_denoising = True
-    scene.cycles.denoiser = "OPTIX"
     scene.cycles.max_bounces = 10
     scene.cycles.diffuse_bounces = 4
     scene.cycles.glossy_bounces = 4

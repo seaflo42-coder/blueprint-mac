@@ -21,6 +21,9 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector, noise
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "kit"))
+from bkit import gpu  # noqa: E402
+
 ASSETS = json.load(open(os.path.join(os.environ.get("BLUEPRINT_ASSETS", os.path.join(os.path.expanduser("~"), ".blueprint", "polyhaven")), "assets.json")))
 OUT = os.path.join(os.environ.get("BLUEPRINT_OUT", "blueprint-out"), "villa")
 os.makedirs(OUT, exist_ok=True)
@@ -50,18 +53,11 @@ random.seed(7)
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
 scene = bpy.context.scene
-prefs = bpy.context.preferences
-cp = prefs.addons["cycles"].preferences
-cp.compute_device_type = "OPTIX"
-cp.get_devices()
-for d in cp.devices:
-    d.use = d.type == "OPTIX"
 scene.render.engine = "CYCLES"
-scene.cycles.device = "GPU"
+gpu(scene)
 scene.cycles.samples = SAMPLES
 scene.cycles.use_adaptive_sampling = True
 scene.cycles.use_denoising = True
-scene.cycles.denoiser = "OPTIX"
 scene.cycles.max_bounces = 10
 scene.cycles.diffuse_bounces = 4
 scene.cycles.glossy_bounces = 4

@@ -29,7 +29,8 @@ def files(i):
     return json.loads(urllib.request.urlopen(urllib.request.Request(f"https://api.polyhaven.com/files/{i}", headers=UA), timeout=60).read())
 
 
-meta = {}
+path = os.path.join(ROOT, "assets.json")
+meta = json.load(open(path)) if os.path.exists(path) else {}  # keep the other houses' entries
 for i in MODELS:
     f = files(i).get("gltf", {}).get("2k", {}).get("gltf")
     if not f:

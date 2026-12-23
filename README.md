@@ -9,6 +9,10 @@ A Claude Code skill. Every board, every tatami mat, every shoji strip and every 
 <b>3 houses inside</b> &nbsp;·&nbsp; <b>2,444 parts in the courtyard house alone</b> &nbsp;·&nbsp; <b>no 3D files of the houses</b> &nbsp;·&nbsp; <b>CC0 materials</b>
 </p>
 
+> **Mac 지원판 / Mac-friendly fork.** [Nyxera0x/blueprint](https://github.com/Nyxera0x/blueprint)(MIT)에서 세 가지만 고쳤습니다.
+> 그래픽카드를 자동으로 고르기(NVIDIA, Apple Metal, AMD, Intel, 없으면 CPU), 재질을 받을 때 다른 집의 재질 목록이 지워지던 문제, 맥에서 쓸 때의 안내.
+> Changes from the original: automatic GPU selection, `fetch_assets.py` keeps other houses' entries, and Mac notes in `SKILL.md`.
+
 ---
 
 ## What it makes
@@ -39,7 +43,7 @@ house building itself on top of the input, brings it to life and walks inside, w
 ## Install
 
 ```
-npx skills add Nyxera0x/blueprint -g -a claude-code
+npx skills add seaflo42-coder/blueprint-mac -g -a claude-code -a codex
 ```
 
 You also need [Blender](https://www.blender.org/download/) 4.2+, Python 3 with `pillow` (plus `opencv-python` and
